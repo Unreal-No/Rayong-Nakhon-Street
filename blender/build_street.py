@@ -31,10 +31,11 @@ bc.COLORS.update({
     "metal": (.30, .31, .32), "wire": (.03, .03, .03), "tyre": (.03, .03, .03), "pot": (.50, .20, .10),
     "leaf": (.10, .34, .08), "leaf2": (.22, .46, .12), "trunk": (.24, .16, .10), "flower": (.75, .12, .32),
     "car_blue": (.06, .18, .50), "car_red": (.60, .06, .06), "car_white": (.82, .82, .80), "tank": (.20, .40, .66),
-    "cloth_a": (.70, .30, .32), "cloth_b": (.85, .85, .88), "cloth_c": (.25, .40, .65),
+    "skin": (.62, .40, .27), "cloth_a": (.70, .30, .32), "cloth_b": (.85, .85, .88), "cloth_c": (.25, .40, .65),
 })
 WALLS = ["w_cream", "w_cream", "w_white", "w_mint", "w_blue", "w_pink", "w_yellow", "w_grey"]
 AWNINGS = ["awn_green", "awn_orange", "awn_blue", "awn_yellow"]
+FRAMES, FPS = 107, 24  # Tela/MiniMax-H3 รับจำนวนเฟรมแบบ 17k+5 ที่ 24 fps
 BASE, GF, UF = 0.4, 3.6, 3.1  # ระดับทางเท้า, สูงชั้นล่าง, สูงชั้นบน
 
 
@@ -338,6 +339,19 @@ def pickup(k, u, d, mat, songthaew, face=1):
         bx(-2.5, -2.42, -.85, .85, .85, 1.12, mat)
 
 
+def person(k, u, d, z, shirt, trousers, walk=0.0, rng=None):
+    """หุ่นคนหยาบ สูงราว 1.65 ม. ให้ AI รู้ว่าตรงนี้มีคน"""
+    s = rng.uniform(.93, 1.05)
+    hip, neck = z + .82 * s, z + 1.38 * s
+    for side, step in ((-.09, walk), (.09, -walk)):
+        k.tube((u + step, d + side, z), (u, d + side, hip), .06, trousers, 7, .085)
+        k.tube((u - step * .8, d + side * 2.6, z + .8 * s), (u, d + side * 2.1, neck - .04), .035, "skin", 6, .05)
+    k.tube((u, d, hip - .05), (u, d, neck), .15, shirt, 9, .18)
+    k.tube((u, d, neck), (u, d, neck + .08), .05, "skin", 7)
+    k.blob(u, d, neck + .19, .125, "skin", rng)
+    k.blob(u - .02, d, neck + .235, .13, "tyre", rng)
+
+
 def cart(k, u, d):
     for s in (-.4, .4):
         wheel(k, u, d + s, BASE + .3, .3, .05)
@@ -345,6 +359,24 @@ def cart(k, u, d):
     k.box(u - .75, u + .1, d - .33, d + .33, BASE + 1.0, BASE + 1.45, "glass")
     k.tube((u, d, BASE + 1.0), (u, d, BASE + 2.3), .025, "metal", 6)
     k.tube((u, d, BASE + 2.05), (u, d, BASE + 2.5), 1.25, "awn_orange", 10, .05)
+
+
+def animate(ob, velocity):
+    """เลื่อนด้วยความเร็วคงที่ตลอดช็อต"""
+    ob.location = (0, 0, 0)
+    ob.keyframe_insert("location", frame=1)
+    ob.location = (*(velocity * ((FRAMES - 1) / FPS)), 0)
+    ob.keyframe_insert("location", frame=FRAMES)
+    linear(ob)
+
+
+def linear(ob):
+    act = ob.animation_data.action
+    curves = act.fcurves if hasattr(act, "fcurves") else [c for la in act.layers for st in la.strips
+                                                          for bag in st.channelbags for c in bag.fcurves]
+    for c in curves:
+        for p in c.keyframe_points:
+            p.interpolation = "LINEAR"
 
 
 def life(st, coll, seed):
@@ -363,12 +395,20 @@ def life(st, coll, seed):
             if not in_gap(st, side, u, 2):
                 cart(k, u, h + .55)
         k.finish(f"parked_{'L' if side > 0 else 'R'}", coll)
-    k = Kit(st)
-    pickup(k, 50, 1.6, "car_blue", True)
-    pickup(k, 74, -1.6, "car_red", True, -1)
-    pickup(k, 122, 1.6, "car_white", False)
-    pickup(k, 150, -1.6, "car_blue", True, -1)
-    k.finish("vehicles", coll)
+    for side in (1, -1):
+        k = Kit(st, side)
+        for u, off, walk in ((13, .75, .2), (27, .9, 0), (28, .95, 0), (35.6, .95, 0), (47, .7, .22), (71, .8, .18), (93.5, .95, 0)):
+            u += 0 if side > 0 else 6
+            if not in_gap(st, side, u, 1):
+                person(k, u, h + off, BASE, rng.choice(["cloth_a", "cloth_b", "cloth_c", "awn_yellow"]),
+                       rng.choice(["tyre", "wood", "car_blue"]), walk, rng)
+        k.finish(f"people_{'L' if side > 0 else 'R'}", coll)
+    # รถวิ่ง: (ตำแหน่งเริ่ม, ฝั่งถนน, สี, สองแถว, ความเร็ว ม./วินาที)
+    for i, (u, d, mat, bench, speed) in enumerate(((40, 1.6, "car_blue", True, 7.5), (92, -1.6, "car_red", True, -7),
+                                                  (122, 1.6, "car_white", False, 6), (150, -1.6, "car_blue", True, -7))):
+        k = Kit(st)
+        pickup(k, u, d, mat, bench, 1 if speed > 0 else -1)
+        animate(k.finish(f"vehicle_{i + 1}", coll), k.u * speed)
     # ต้นไม้ในช่องว่างระหว่างตึก
     for side in (1, -1):
         k, row = Kit(st, side), sorted((r for r in st["front"] if r["side"] == side), key=lambda r: r["u0"])
@@ -385,12 +425,13 @@ def life(st, coll, seed):
 
 
 def cameras(st, scene, coll):
-    k, frames = Kit(st), 96
-    scene.frame_start, scene.frame_end = 1, frames
+    k, frames = Kit(st), FRAMES
+    scene.frame_start, scene.frame_end, scene.render.fps = 1, frames, FPS
     dolly = bc.camera(scene, coll, "CAM_Street_Dolly", k.pt(4, 1.0, 2.3), k.pt(60, -.4, 3.4), 24)
     dolly.keyframe_insert("location", frame=1)
     dolly.location = k.pt(32, 1.0, 2.3)
     dolly.keyframe_insert("location", frame=frames)
+    linear(dolly)
     bc.camera(scene, coll, "CAM_Street_High", k.pt(-14, -1, 15), k.pt(70, 0, 0), 26)
     scene.camera = dolly
 
