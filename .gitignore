@@ -3,3 +3,4 @@ __pycache__/
 *.blend2
 .venv/
 output/renders/
+shots/*/out/
