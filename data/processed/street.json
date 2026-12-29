@@ -52,7 +52,8 @@
    "back": 20.47,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 2.21
+   "trim": 2.21,
+   "label": "R1"
   },
   {
    "index": 4464,
@@ -63,7 +64,8 @@
    "back": 23.71,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "R2"
   },
   {
    "index": 4615,
@@ -74,7 +76,8 @@
    "back": 33.21,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "R3"
   },
   {
    "index": 1504,
@@ -85,7 +88,8 @@
    "back": 11.93,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 0.36
+   "trim": 0.36,
+   "label": "R4"
   },
   {
    "index": 4514,
@@ -96,7 +100,8 @@
    "back": 21.69,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "R5"
   },
   {
    "index": 7614,
@@ -107,7 +112,8 @@
    "back": 23.41,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "R6"
   },
   {
    "index": 4757,
@@ -118,7 +124,8 @@
    "back": 23.12,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "R7"
   },
   {
    "index": 8730,
@@ -129,7 +136,8 @@
    "back": 10.96,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 1.41
+   "trim": 1.41,
+   "label": "R8"
   },
   {
    "index": 7428,
@@ -140,7 +148,8 @@
    "back": 11.8,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 0.88
+   "trim": 0.88,
+   "label": "R9"
   },
   {
    "index": 7328,
@@ -151,7 +160,8 @@
    "back": 20.14,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "R10"
   },
   {
    "index": 852,
@@ -162,7 +172,8 @@
    "back": 21.96,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 2.0
+   "trim": 2.0,
+   "label": "R11"
   },
   {
    "index": 6055,
@@ -173,7 +184,8 @@
    "back": 14.24,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 3.12
+   "trim": 3.12,
+   "label": "R12"
   },
   {
    "index": 8225,
@@ -184,7 +196,8 @@
    "back": 27.08,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 3.76
+   "trim": 3.76,
+   "label": "R13"
   },
   {
    "index": 5649,
@@ -195,7 +208,8 @@
    "back": 16.19,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 2.42
+   "trim": 2.42,
+   "label": "L1"
   },
   {
    "index": 766,
@@ -206,7 +220,8 @@
    "back": 44.1,
    "floors": 2,
    "kind": "warehouse",
-   "trim": 4.39
+   "trim": 4.39,
+   "label": "L2"
   },
   {
    "index": 2749,
@@ -217,7 +232,8 @@
    "back": 57.62,
    "floors": 2,
    "kind": "warehouse",
-   "trim": 2.12
+   "trim": 2.12,
+   "label": "L3"
   },
   {
    "index": 8290,
@@ -228,7 +244,8 @@
    "back": 38.11,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 1.09
+   "trim": 1.09,
+   "label": "L4"
   },
   {
    "index": 377,
@@ -239,7 +256,8 @@
    "back": 23.35,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "L5"
   },
   {
    "index": 8430,
@@ -250,7 +268,8 @@
    "back": 19.4,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 1.46
+   "trim": 1.46,
+   "label": "L6"
   },
   {
    "index": 8121,
@@ -261,7 +280,8 @@
    "back": 33.19,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "L7"
   },
   {
    "index": 5911,
@@ -272,7 +292,8 @@
    "back": 42.59,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "L8"
   },
   {
    "index": 3030,
@@ -283,7 +304,8 @@
    "back": 22.6,
    "floors": 3,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "L9"
   },
   {
    "index": 422,
@@ -294,7 +316,8 @@
    "back": 22.07,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "L10"
   },
   {
    "index": 1448,
@@ -305,7 +328,8 @@
    "back": 21.95,
    "floors": 2,
    "kind": "shophouse",
-   "trim": 0.0
+   "trim": 0.0,
+   "label": "L11"
   }
  ],
  "keep": [

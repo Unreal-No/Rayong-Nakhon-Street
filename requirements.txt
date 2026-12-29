@@ -2,3 +2,4 @@ pyarrow
 shapely>=2.1
 pyproj
 numpy
+matplotlib

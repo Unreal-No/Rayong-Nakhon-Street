@@ -220,22 +220,29 @@ def shop_unit(k, u0, u1, f, back, floors, wall, style, roof, rng):
         k.slab(u0, u1, b + .3, top - .3 * rise / (span / 2), m, top + rise, .1, roof)
 
 
-def front_row(st, coll, seed):
+def front_row(st, coll, seed, real):
+    """real = ลักษณะจริงต่อหลังจาก data/street_overrides.json ค่าที่ไม่ได้ระบุจะสุ่มแบบคงที่"""
     count = 0
     for r in st["front"]:
         rng = random.Random(f"{seed}-{r['index']}")
+        fix = real.get(r["label"], {})
         k = Kit(st, r["side"])
-        n = max(1, round((r["u1"] - r["u0"]) / 4.2))
+        n = fix.get("units") or max(1, round((r["u1"] - r["u0"]) / 4.2))
         w = (r["u1"] - r["u0"]) / n
-        style = rng.choice(["wood", "wood", "band", "balcony"])
-        roof = rng.choice(["flat", "roof_rust", "roof_teal", "roof_tile", "roof_grey"])
-        wall = rng.choice(WALLS)
+        left = 0
         for i in range(n):
-            if rng.random() < .4:  # คูหาที่เจ้าของทาสีใหม่
+            if left == 0:  # แถวยาวมักสร้างคนละรุ่น แบ่งเป็นช่วงละ 2-4 คูหา
+                left = rng.randint(2, 4) if n >= 5 else n
+                style = fix.get("style") or rng.choice(["wood", "wood", "band", "balcony"])
+                roof = fix.get("roof") or rng.choice(["flat", "roof_rust", "roof_teal", "roof_tile", "roof_grey"])
+                wall = fix.get("wall") or rng.choice(WALLS)
+                floors = fix.get("floors") or max(1, r["floors"] + (rng.choice([0, 0, 1]) if n >= 5 else 0))
+            left -= 1
+            if "wall" not in fix and rng.random() < .4:  # คูหาที่เจ้าของทาสีใหม่
                 wall = rng.choice(WALLS)
-            shop_unit(k, r["u0"] + i * w, r["u0"] + (i + 1) * w, r["front"], r["back"], r["floors"], wall, style, roof, rng)
-        ob = k.finish(f"shop_{'L' if r['side'] > 0 else 'R'}_{r['u0']:04.0f}m", coll)
-        ob["building_index"], ob["trimmed_m"] = r["index"], r["trim"]
+            shop_unit(k, r["u0"] + i * w, r["u0"] + (i + 1) * w, r["front"], r["back"], floors, wall, style, roof, rng)
+        ob = k.finish(f"shop_{r['label']}", coll)
+        ob["building_index"], ob["trimmed_m"], ob["from_reference"] = r["index"], r["trim"], bool(fix)
         count += n
     return count
 
@@ -436,7 +443,24 @@ def cameras(st, scene, coll):
     scene.camera = dolly
 
 
-def build(city, st, seed="taksin"):
+def check_overrides(real, st):
+    """แจ้งทันทีถ้าพิมพ์หมายเลขหรือค่าผิด แทนที่จะเงียบแล้วไม่มีผล"""
+    allowed = {"wall": set(WALLS), "style": {"wood", "band", "balcony"},
+               "roof": {"flat", "roof_rust", "roof_teal", "roof_tile", "roof_grey"}}
+    labels = {r["label"] for r in st["front"]}
+    for label, fix in real.items():
+        if label not in labels:
+            raise ValueError(f"ไม่มีตึก {label}")
+        for key, v in fix.items():
+            ok = key == "note" or (v in allowed[key] if key in allowed else
+                                   key in ("floors", "units") and isinstance(v, int) and 1 <= v <= 30)
+            if not ok:
+                raise ValueError(f"{label}: {key}={v!r} ใช้ไม่ได้")
+
+
+def build(city, st, real=None, seed="taksin"):
+    real = real or {}
+    check_overrides(real, st)
     scene = bc.build(city, keep=set(st["keep"]))
     scene.name = "Rayong_Street"
 
@@ -444,7 +468,7 @@ def build(city, st, seed="taksin"):
         c = bpy.data.collections.new(name)
         scene.collection.children.link(c)
         return c
-    units = front_row(st, coll("05_Shophouses"), seed)
+    units = front_row(st, coll("05_Shophouses"), seed, real)
     street = coll("06_Street")
     road(st, street)
     poles(st, street)
@@ -456,7 +480,8 @@ def build(city, st, seed="taksin"):
 if __name__ == "__main__":
     ROOT = bc.script_dir(__file__).parent
     read = lambda n: json.loads((ROOT / "data/processed" / n).read_text(encoding="utf-8"))
-    sc, units = build(read("city.json"), read("street.json"))
+    sc, units = build(read("city.json"), read("street.json"),
+                      json.loads((ROOT / "data/street_overrides.json").read_text(encoding="utf-8")))
     if bpy.context.window:
         bpy.context.window.scene = sc
     faces = sum(len(o.data.polygons) for o in sc.objects if o.type == "MESH")

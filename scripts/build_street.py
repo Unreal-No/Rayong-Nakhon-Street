@@ -94,6 +94,9 @@ def main():
             for part in shapely.get_parts(hit):
                 if 1 < part.length < 20:
                     gaps[str(side)].append([round(part.bounds[0], 2), round(part.bounds[2], 2)])
+    for side, letter in ((1, "L"), (-1, "R")):  # หมายเลขตึกเรียงตามถนน ใช้อ้างใน data/street_overrides.json
+        for k, r in enumerate(sorted((r for r in rows if r["side"] == side), key=lambda r: r["u0"]), 1):
+            r["label"] = f"{letter}{k}"
     for r in rows:
         for k in ("u0", "u1", "front", "back", "trim"):
             r[k] = round(float(r[k]), 2)

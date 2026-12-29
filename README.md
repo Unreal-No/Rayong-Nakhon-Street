@@ -16,6 +16,17 @@
 - ผังอาคาร 12 หลังล้ำทางเท้า จึงเล็มหน้าตึกออก (สูงสุด 4.4 ม.) ดูค่าได้ที่ `trimmed_m` ใน Custom Properties
 - เปลี่ยนถนนได้ที่ `street` ใน `config.json` (ใช้ได้กับช่วงถนนที่ตรง)
 
+### ปรับให้เหมือนของจริง
+![ผังหมายเลขตึก](docs/street_plan.png)
+
+ใส่ลักษณะจริงตามหมายเลขตึกใน `data/street_overrides.json` แล้วรัน `blender/build_street.py` ใหม่ เช่น
+```json
+{"R1": {"floors": 2, "wall": "w_mint", "style": "wood", "roof": "roof_rust", "units": 3, "note": "ร้านขายยา"}}
+```
+- `wall`: w_cream, w_white, w_mint, w_blue, w_pink, w_yellow, w_grey
+- `style` (ชั้นบน): wood = บานไม้, band = กระจกยาว, balcony = ระเบียง
+- `roof`: flat = ดาดฟ้า, roof_rust, roof_teal, roof_tile, roof_grey
+
 ## ช็อต 01: ส่งให้ Tela
 `shots/shot01/` มีของครบสำหรับรันบน GPU เช่า
 
@@ -43,6 +54,7 @@ python scripts/fetch_overture.py
 python scripts/build_layers.py
 blender -b --factory-startup -P blender/build_city.py -- output/rayong_paknam.blend
 python scripts/build_street.py
+python scripts/street_plan.py
 blender -b --factory-startup -P blender/build_street.py -- output/street_taksin.blend
 ```
 แก้พื้นที่หรือรุ่นข้อมูลได้ใน `config.json` ส่วน `scripts/check_blend.py` ใช้ตรวจผลลัพธ์ (ต้อง `pip install bpy`)
