@@ -12,10 +12,6 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-HERE = Path(bpy.context.space_data.text.filepath if getattr(bpy.context, "space_data", None)
-            and getattr(bpy.context.space_data, "text", None) else __file__).resolve().parent
-ROOT = HERE.parent
-
 COLORS = {
     "water": (0.10, 0.34, 0.45), "ground": (0.42, 0.45, 0.30), "sand": (0.80, 0.68, 0.45),
     "roads": (0.16, 0.16, 0.17), "breakwater": (0.33, 0.32, 0.30), "landmark": (0.9, 0.05, 0.05),
@@ -24,6 +20,24 @@ COLORS = {
     "religious": (0.85, 0.35, 0.10), "roof": (0.48, 0.20, 0.12),
 }
 KINDS = ["house", "shophouse", "shed", "warehouse", "apartment", "school", "religious"]
+
+
+def script_dir(file):
+    """หาโฟลเดอร์สคริปต์ ทั้งตอนรันจากแท็บ Scripting และจาก command line"""
+    text = getattr(getattr(bpy.context, "space_data", None), "text", None)
+    return Path(bpy.path.abspath(text.filepath) if text and text.filepath else file).resolve().parent
+
+
+def save_scene(scene, out):
+    """บันทึกเฉพาะฉากนี้ (ใช้ในโหมด command line ที่เริ่มจากไฟล์ว่าง)"""
+    out = Path(out).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    for s in [s for s in bpy.data.scenes if s != scene]:
+        bpy.data.scenes.remove(s)
+    bpy.data.orphans_purge(do_recursive=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=str(out), compress=True)
+    print("saved", out)
 
 
 def material(name):
@@ -62,7 +76,8 @@ def camera(scene, coll, name, loc, target, lens):
     return cam
 
 
-def build(city):
+def build(city, keep=None):
+    """keep = เซตลำดับอาคารที่จะสร้าง (None = ทั้งหมด)"""
     scene = bpy.data.scenes.new("Rayong")
     scene.unit_settings.system = "METRIC"
 
@@ -83,6 +98,8 @@ def build(city):
 
     size, tiles = city["tile_size_m"], defaultdict(list)
     for i, b in enumerate(city["buildings"]):
+        if keep is not None and i not in keep:
+            continue
         cx = sum(p[0] for p in b["ring"]) / len(b["ring"])
         cy = sum(p[1] for p in b["ring"]) / len(b["ring"])
         tiles[math.floor((cx - x0) / size), math.floor((cy - y0) / size)].append((i, b))
@@ -124,16 +141,11 @@ def build(city):
 
 
 if __name__ == "__main__":
+    ROOT = script_dir(__file__).parent
     data = json.loads((ROOT / "data/processed/city.json").read_text(encoding="utf-8"))
     sc = build(data)
     if bpy.context.window:
         bpy.context.window.scene = sc
     print("Rayong:", len(data["buildings"]), "buildings,", len(sc.objects), "objects")
     if "--" in sys.argv:
-        out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
-        out.parent.mkdir(parents=True, exist_ok=True)
-        for s in [s for s in bpy.data.scenes if s != sc]:  # โหมด command line เริ่มจากไฟล์ว่างเสมอ
-            bpy.data.scenes.remove(s)
-        bpy.data.orphans_purge(do_recursive=True)
-        bpy.ops.wm.save_as_mainfile(filepath=str(out), compress=True)
-        print("saved", out)
+        save_scene(sc, sys.argv[sys.argv.index("--") + 1])

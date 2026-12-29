@@ -5,6 +5,17 @@
 
 ![มุมสูงปากแม่น้ำ](docs/aerial.jpg)
 
+## ถนนต้นแบบ: ถนนตากสินมหาราช
+![ถนนต้นแบบ](docs/street.jpg)
+
+เปิด `output/street_taksin.blend` แล้วกด Play เพื่อดูกล้องเคลื่อน 4 วินาที (96 เฟรม)
+ช่วงยาว 181 ม. มีตึกหน้าถนน 24 หลัง แบ่งเป็น 78 คูหา
+
+- **จริง:** แนวถนน ตำแหน่ง ความกว้าง และความลึกของตึก
+- **ประมาณ:** หน้าตาตึก สี จำนวนชั้น เสาไฟ รถ และต้นไม้ เป็นตึกแถวไทยทั่วไป รอปรับตามรูปถ่ายจริง
+- ผังอาคาร 12 หลังล้ำทางเท้า จึงเล็มหน้าตึกออก (สูงสุด 4.4 ม.) ดูค่าได้ที่ `trimmed_m` ใน Custom Properties
+- เปลี่ยนถนนได้ที่ `street` ใน `config.json` (ใช้ได้กับช่วงถนนที่ตรง)
+
 ## เปิดดูเมือง
 เปิด `output/rayong_paknam.blend` (บันทึกจาก Blender 5.3)
 ถ้าเวอร์ชันเก่ากว่าเปิดไม่ได้ ให้เปิด Blender แล้วรัน `blender/build_city.py` ในแท็บ Scripting แทน
@@ -18,6 +29,8 @@ pip install -r requirements.txt
 python scripts/fetch_overture.py
 python scripts/build_layers.py
 blender -b --factory-startup -P blender/build_city.py -- output/rayong_paknam.blend
+python scripts/build_street.py
+blender -b --factory-startup -P blender/build_street.py -- output/street_taksin.blend
 ```
 แก้พื้นที่หรือรุ่นข้อมูลได้ใน `config.json` ส่วน `scripts/check_blend.py` ใช้ตรวจผลลัพธ์ (ต้อง `pip install bpy`)
 
